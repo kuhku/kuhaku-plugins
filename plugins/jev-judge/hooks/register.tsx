@@ -114,17 +114,23 @@ const summary = (questions: AskQuestion[], result: QuestionVerdict[]) =>
     })
     .join(' / ')
 
-/** ダイアログに描く質問。説明の先頭に判定を足すだけで、label は変えない（回答値になるため）。 */
+/**
+ * ダイアログに描く質問。説明の先頭に判定を足すだけで、label は変えない（回答値になるため）。
+ * preview が 1 つでもある質問は横並びで描かれて説明が出ないので、preview の先頭にも足す。
+ */
 const annotate = (questions: AskQuestion[], result: QuestionVerdict[]): AskQuestion[] =>
   zip(questions, result).map(([q, v]) => {
     const top = topIndex(v.probs)
+    const hasPreview = q.options.some(o => o.preview)
     return {
       ...q,
       options: zip(q.options, v.probs).map(([o, p], j) => {
         const tag = v.isMulti
           ? `【Jev 選ぶ ${pct(p)}${p >= 0.5 ? '・推奨' : ''}】`
           : `【Jev ${pct(p)}${j === top ? '・推奨' : ''}】`
-        return { ...o, description: `${tag} ${o.description}` }
+        const annotated = { ...o, description: `${tag} ${o.description}` }
+        if (!hasPreview) return annotated
+        return { ...annotated, preview: o.preview ? `${tag}\n\n${o.preview}` : tag }
       }),
     }
   })

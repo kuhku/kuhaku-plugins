@@ -55,20 +55,20 @@ const standIn = (on: On, jevBody: unknown) => {
     await judged
     return { result: {} as never, text: 'answered' }
   })
-  on('ui.render', { component: 'AskUserQuestion' }, ($, e) => {
+  // エンジンの描画ノードをちょうど 1 つ含む木しか受け付けないので、描画はエンジンに任せる
+  on('ui.render', { component: 'AskUserQuestion' }, ($, e, next) => {
     sent.drawn = e.props.questions
-    const { Text } = $.ui.resolve(e)
-    return <Text>dialog</Text>
+    return next(e)
   })
   return sent
 }
 
-const drawnQuestions = async ($: any, sent: { id: string; drawn?: any }) => {
+const drawnQuestions = async ($: any, sent: { id: string; drawn?: any }, questions: unknown[] = QUESTIONS) => {
   await $.ui.render({
     surface: 'terminal',
     component: 'AskUserQuestion',
     requestId: sent.id,
-    props: { tool: 'AskUserQuestion', questions: QUESTIONS },
+    props: { tool: 'AskUserQuestion', questions },
   })
   return sent.drawn
 }
@@ -97,6 +97,49 @@ test('単一選択: 英語で Jev に聞き、日本語で確率と推奨を重�
     '【Jev 22%】 安全境界の検証として残す',
     '【Jev 78%・推奨】 連携テナントでは PIN を使わない',
   ])
+})
+
+test('preview 付き: 説明が描かれない横並びの形なので、preview の先頭にも判定を足す', async ($, on) => {
+  mock.env(on, { TYPESAFE_API_KEY: 'k' })
+  // 1 つでも preview があると横並びになるので、preview の無い選択肢にも判定だけの preview を付ける
+  const withPreview = [
+    {
+      ...QUESTIONS[0]!,
+      options: [{ ...QUESTIONS[0]!.options[0]!, preview: '一覧の行：\n  2時間' }, QUESTIONS[0]!.options[1]!],
+    },
+  ]
+  const sent = standIn(on, {
+    answers: {
+      q0: { type: 'choice', choice: 'o1', confidence: 0.56, probabilities: { o0: 0.22, o1: 0.78 } },
+    },
+  })
+
+  await $.tool.call({ tool: 'AskUserQuestion', questions: withPreview })
+
+  const drawn = await drawnQuestions($, sent, withPreview)
+  expect(drawn[0].options.map((o: any) => o.label)).toEqual(['残して前提だけ直す', '対象外にする'])
+  expect(drawn[0].options.map((o: any) => o.preview)).toEqual([
+    '【Jev 22%】\n\n一覧の行：\n  2時間',
+    '【Jev 78%・推奨】',
+  ])
+  expect(drawn[0].options.map((o: any) => o.description)).toEqual([
+    '【Jev 22%】 安全境界の検証として残す',
+    '【Jev 78%・推奨】 連携テナントでは PIN を使わない',
+  ])
+})
+
+test('preview が無い質問には preview を足さない', async ($, on) => {
+  mock.env(on, { TYPESAFE_API_KEY: 'k' })
+  const sent = standIn(on, {
+    answers: {
+      q0: { type: 'choice', choice: 'o1', confidence: 0.56, probabilities: { o0: 0.22, o1: 0.78 } },
+    },
+  })
+
+  await $.tool.call({ tool: 'AskUserQuestion', questions: QUESTIONS })
+
+  const drawn = await drawnQuestions($, sent)
+  expect(drawn[0].options.map((o: any) => 'preview' in o)).toEqual([false, false])
 })
 
 test('API キーが無ければ失敗を出し、ダイアログはそのまま描く', async ($, on) => {

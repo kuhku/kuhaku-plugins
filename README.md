@@ -58,6 +58,7 @@ When Claude asks you something with `AskUserQuestion`, jev-judge asks [TypeSafe]
 </p>
 
 - **Per option** — each description starts with Jev's probability; the top one is marked `推奨` (recommended).
+  Questions with previews are drawn side by side without descriptions, so each preview starts with the same tag.
 - **One line below the dialog** — a summary with Jev's confidence.
 - **Multi-select** — a per-option probability of being worth selecting (`【Jev 選ぶ 65%】`).
 - **Never in your way** — the dialog opens at once and the judgment arrives a few seconds later.
