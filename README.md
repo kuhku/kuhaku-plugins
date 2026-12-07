@@ -72,6 +72,14 @@ If both are set, the saved key is used. The dialog and the `/jev-judge:jev` skil
 When Claude asks you something with `AskUserQuestion`, jev-judge asks [TypeSafe](https://typesafe.ai)'s
 **Jev** model which option fits the conversation so far, and writes the answer onto the dialog itself.
 
+jev-judge comes in two parts: a mod that writes on the dialog, and a skill you call when you want Jev's view
+on something else.
+
+### Mod: Jev's judgment on the `AskUserQuestion` dialog
+
+A [mod](https://code.claude.com/docs/en/plugins/mods/overview) is a plugin that changes how Claude Code looks and behaves. It is not a command Claude calls:
+once the plugin is enabled, it runs inside Claude Code every time Claude asks with `AskUserQuestion`.
+
 <p align="center">
   <img src="docs/images/jev-judge-arrival.gif" alt="The dialog opens without a judgment, then Jev's probabilities and the summary line appear" width="100%"><br>
   <sub>The dialog opens at once. A moment later, each option gets Jev's probability and the line below sums it up.</sub>
@@ -94,8 +102,8 @@ The labels on screen are in Japanese.
 ### Skill: `/jev-judge:jev`
 
 Ask Jev about any decision in the conversation: "Jev に聞いて", "jev で判定して" or `/jev-judge:jev`.
-Claude picks the decision and its options, writes the question in English (Choice, Noul or Score), sends it through the
-plugin's own tool `mcp__jev-judge__ask`, and reports the probabilities and confidence back in Japanese, keeping its own view
+Claude picks the decision and its options, writes the question in English (Choice, Noul or Score), sends it through
+`mcp__jev-judge__ask`, a tool the mod registers, and reports the probabilities and confidence back in Japanese, keeping its own view
 separate from Jev's.
 
 <p align="center">
@@ -122,7 +130,7 @@ separate from Jev's.
 
 | | |
 |---|---|
-| Claude Code | A build with the function-hooks plugin API. Built and tested on **2.1.289**. The API is early access and may change between releases. |
+| Claude Code | A build that runs [mods](https://code.claude.com/docs/en/plugins/mods/overview). Built and tested on **2.1.289**. |
 | TypeSafe API key | Required. See [Set up your API key](#set-up-your-api-key). Without a key, or when a judgment fails, a toast and the line below the dialog say so, and the dialog is left as is. |
 | Terminal | Supported. |
 

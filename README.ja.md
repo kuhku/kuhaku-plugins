@@ -74,6 +74,14 @@ export TYPESAFE_API_KEY="<発行したキー>"
 Claude が `AskUserQuestion` で質問してきたとき、ここまでの会話にどの選択肢が合うかを
 [TypeSafe](https://typesafe.ai) の **Jev** に聞き、その答えをダイアログそのものに書き添えます。
 
+jev-judge は 2 つの部分でできています。ダイアログに判定を書き添える mod と、ほかのことを Jev に聞きたいときに
+自分で呼ぶスキルです。
+
+### mod: `AskUserQuestion` のダイアログに判定を書き添える
+
+[mod](https://code.claude.com/docs/en/plugins/mods/overview) は Claude Code の見た目や動きを変えるプラグインです。Claude が呼ぶコマンドではありません。
+プラグインを有効にしておけば、Claude が `AskUserQuestion` で質問するたびに Claude Code の中で動きます。
+
 <p align="center">
   <img src="docs/images/jev-judge-arrival.gif" alt="判定なしでダイアログが開き、そのあと Jev の確率とまとめの 1 行が付く" width="100%"><br>
   <sub>ダイアログはすぐに開き、少し遅れて選択肢ごとの確率と直下のまとめの 1 行が付きます</sub>
@@ -94,7 +102,7 @@ Claude が `AskUserQuestion` で質問してきたとき、ここまでの会話
 ### スキル: `/jev-judge:jev`
 
 会話の中の決めごとを Jev に聞くスキルです。「Jev に聞いて」「jev で判定して」や `/jev-judge:jev` で使えます。
-Claude が決めたいことと選択肢を拾い、英語の質問（Choice / Noul / Score）にしてプラグインの tool `mcp__jev-judge__ask` で送り、
+Claude が決めたいことと選択肢を拾い、英語の質問（Choice / Noul / Score）にして、mod が登録した tool `mcp__jev-judge__ask` で送り、
 確率と確信度を日本語で報告します。Claude 自身の見立ては、Jev の結果と分けて書きます。
 
 <p align="center">
@@ -111,7 +119,7 @@ Claude が決めたいことと選択肢を拾い、英語の質問（Choice / N
   </picture>
 </p>
 
-1. 今のセッションを引き継いだ呼び出し（`$.model.fork`。同じモデルで、会話はプロンプトキャッシュから
+1. mod が今のセッションを引き継いだ呼び出し（`$.model.fork`。同じモデルで、会話はプロンプトキャッシュから
    読まれる）に、質問と選択肢の英訳と、判断に要る文脈の英語要約を作らせます。Jev には、得意な英語で聞きます。
 2. それを型付きの質問として TypeSafe API に送ります。
 3. 確率を付けてダイアログを描き直し、直下に 1 行を出します。
@@ -120,7 +128,7 @@ Claude が決めたいことと選択肢を拾い、英語の質問（Choice / N
 
 | | |
 |---|---|
-| Claude Code | function hooks のプラグイン API に対応したもの。**2.1.289** で作成・確認しています。API は early access で、リリースの間で変わることがあります。 |
+| Claude Code | [mod](https://code.claude.com/docs/en/plugins/mods/overview) を動かせるもの。**2.1.289** で作成・確認しています。 |
 | TypeSafe の API キー | 必要です。設定のしかたは [API キーを設定する](#api-キーを設定する) を見てください。キーが無いときや判定に失敗したときは、トーストとダイアログ直下の行で知らせ、ダイアログはそのまま表示します。 |
 | ターミナル | 対応しています。 |
 

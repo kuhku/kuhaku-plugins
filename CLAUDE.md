@@ -30,7 +30,7 @@ claude plugin test plugins/jev-judge       # tests/ 配下の *.test.ts(x) を�
 
 ## jev-judge のアーキテクチャ
 
-function-hooks プラグイン API（early access、2.1.289 で作成・検証。リリース間で変わり得る）を使う mod と skill の 2 本立て。skill は Jev への送信を mod の tool に任せる。
+mod（公式ドキュメント: https://code.claude.com/docs/en/plugins/mods/overview。2.1.289 で作成・検証）と skill の 2 本立て。skill は Jev への送信を mod の tool に任せる。
 
 ### mod（`hooks/register.tsx`、`hooks/hooks.json` で登録）
 
