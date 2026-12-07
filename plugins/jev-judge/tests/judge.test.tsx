@@ -27,7 +27,8 @@ const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, c
 
 /** エンジンの代わり: fork・Jev API・notice を受け、ダイアログは判定が出るまで開いたままにする。 */
 const standIn = (on: On, jevBody: unknown) => {
-  const sent: { jev?: any; auth?: string; notices: string[]; toasts: string[]; id: string; drawn?: any } = {
+  const sent: { jev?: any; auth?: string; forks: number; notices: string[]; toasts: string[]; id: string; drawn?: any } = {
+    forks: 0,
     notices: [],
     toasts: [],
     id: '',
@@ -35,7 +36,10 @@ const standIn = (on: On, jevBody: unknown) => {
   let settle = () => {}
   const judged = new Promise<void>(resolve => (settle = resolve))
 
-  on('model.fork', () => ({ value: { isAnswered: true, text: JSON.stringify(ENGLISH), usage: USAGE } }))
+  on('model.fork', () => {
+    sent.forks += 1
+    return { value: { isAnswered: true, text: JSON.stringify(ENGLISH), usage: USAGE } }
+  })
   on('http.fetch', ($, e) => {
     sent.jev = JSON.parse(e.init?.body ?? '{}')
     sent.auth = e.init?.headers?.Authorization
@@ -151,6 +155,8 @@ test('API キーが無ければ失敗を出し、ダイアログはそのまま�
   expect(sent.notices.at(-1)).toBe(
     'Jev 判定に失敗: API キーがありません（/plugin configure jev-judge@kuhaku-plugins で設定）',
   )
+  // 英訳（モデル呼び出し）の前に止める
+  expect(sent.forks).toBe(0)
   expect(sent.toasts).toEqual([
     'Jev 判定に失敗: API キーがありません（/plugin configure jev-judge@kuhaku-plugins で設定）',
   ])

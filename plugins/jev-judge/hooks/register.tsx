@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { QuestionVerdict, Verdict } from '../types'
 
@@ -8,6 +8,7 @@ const JEV_URL = 'https://api.typesafe.ai/v1/systemone'
 const JEV_MODEL = 'jev-1.14.0'
 const KEEP = 20
 const NO_KEY = 'API キーがありません（/plugin configure jev-judge@kuhaku-plugins で設定）'
+const ASK_TOOL = 'ask'
 
 const verdicts = atom({ plugin: 'jev-judge', key: 'verdicts' } as const, {})
 
@@ -135,8 +136,68 @@ const annotate = (questions: AskQuestion[], result: QuestionVerdict[]): AskQuest
     }
   })
 
+/** skill から呼ぶ tool の定義。model は mod が固定するので、入力は state と questions だけ。 */
+const ASK_SPEC = {
+  name: ASK_TOOL,
+  description: [
+    "Send typed questions to TypeSafe's Jev (System One, pinned to " + JEV_MODEL + ') and get calibrated answers.',
+    'Input is the System One request without `model`: `state` holds the facts in English,',
+    '`questions` maps a short key to a choice, noul or score question.',
+    'Returns { model, answers }, answers keyed like questions. The API key comes from the plugin settings,',
+    'or the TYPESAFE_API_KEY environment variable when the setting is empty.',
+  ].join(' '),
+  inputSchema: {
+    type: 'object',
+    properties: {
+      state: { type: 'object', description: 'Facts for the judgment, as named fields in English.' },
+      questions: { type: 'object', description: 'Question key -> { type, instructions, criteria? | levels? }.' },
+    },
+    required: ['state', 'questions'],
+  },
+  searchHint: 'jev typesafe judge probability',
+}
+
+type JevResponse = { model: string; answers: Record<string, JevAnswer> }
+
+/**
+ * API キーを決める。ダイアログの判定と skill の tool が同じ読み方をするための唯一の入口。
+ * Desktop アプリはシェルの設定を読まないので、設定（キーチェーン）を優先し、空なら環境変数を読む。
+ */
+async function resolveKey($: EngineInterface, configuredKey: string): Promise<string> {
+  const key = configuredKey || (await $.env.get('TYPESAFE_API_KEY'))
+  if (!key) throw new Error(NO_KEY)
+  return key
+}
+
+/** Jev に 1 回聞く。版はここで固定する。 */
+async function askJev($: EngineInterface, key: string, request: object): Promise<JevResponse> {
+  const res = await $.http.fetch(JEV_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: JEV_MODEL, ...request }),
+  })
+  if (!res.ok) throw new Error(`Jev API が ${res.status} を返しました: ${res.text}`)
+  return JSON.parse(res.text) as JevResponse
+}
+
 export const register: Register = (on, options) => {
   const configuredKey = typeof options.api_key === 'string' ? options.api_key : ''
+
+  on('session.start', async ($, e, next) => {
+    await $.tool.register(ASK_SPEC)
+    return next(e)
+  })
+
+  on('tool.run', { tool: `mcp__jev-judge__${ASK_TOOL}` }, async ($, e) => {
+    const { state, questions } = e as unknown as { state: object; questions: object }
+    try {
+      const key = await resolveKey($, configuredKey)
+      const { model, answers } = await askJev($, key, { state, questions })
+      return { result: { model, answers } as never }
+    } catch (err) {
+      return { deny: err instanceof Error ? err.message : String(err) }
+    }
+  })
 
   on('tool.call', { tool: 'AskUserQuestion' }, ($, e, next) => {
     const id = e.tool_use_id
@@ -158,25 +219,17 @@ export const register: Register = (on, options) => {
       await setVerdict({ status: 'pending' })
       notice('Jev 判定中…')
       try {
-        // Desktop アプリはシェルの設定を読まないので、設定（キーチェーン）を優先する
-        const key = configuredKey || (await $.env.get('TYPESAFE_API_KEY'))
-        if (!key) throw new Error(NO_KEY)
+        // キーが無ければ英訳（モデル呼び出し）の前に止める
+        const key = await resolveKey($, configuredKey)
 
         const forked = await $.model.fork({ prompt: forkPrompt(questions) })
         if (!forked.isAnswered) throw new Error(`英訳に失敗しました（${forked.reason}）`)
         const en = parseEnglish(forked.text, questions)
 
-        const res = await $.http.fetch(JEV_URL, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: JEV_MODEL,
-            state: { context: en.context },
-            questions: jevQuestions(en, questions),
-          }),
+        const { answers } = await askJev($, key, {
+          state: { context: en.context },
+          questions: jevQuestions(en, questions),
         })
-        if (!res.ok) throw new Error(`Jev API が ${res.status} を返しました`)
-        const { answers } = JSON.parse(res.text) as { answers: Record<string, JevAnswer> }
 
         const result = toVerdicts(answers, questions)
         await setVerdict({ status: 'done', questions: result })

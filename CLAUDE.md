@@ -29,17 +29,19 @@ claude plugin test plugins/jev-judge       # tests/ 配下の *.test.ts(x) を�
 
 ## jev-judge のアーキテクチャ
 
-function-hooks プラグイン API（early access、2.1.289 で作成・検証。リリース間で変わり得る）を使う mod と、独立した skill の 2 本立て。
+function-hooks プラグイン API（early access、2.1.289 で作成・検証。リリース間で変わり得る）を使う mod と skill の 2 本立て。skill は Jev への送信を mod の tool に任せる。
 
 ### mod（`hooks/register.tsx`、`hooks/hooks.json` で登録）
 
-`AskUserQuestion` の表示に TypeSafe Jev の判定を後から書き込む。2 つのフックが plugin state の atom（`verdicts`、`tool_use_id` → `Verdict`、直近 20 件のみ保持）を介して連携する。
+`AskUserQuestion` の表示に TypeSafe Jev の判定を後から書き込む。あわせて skill 用の tool `mcp__jev-judge__ask` を登録する。キーの解決（`resolveKey`）と Jev への送信・版の固定（`askJev`）は、どちらも同じ関数を通る。2 つのフックが plugin state の atom（`verdicts`、`tool_use_id` → `Verdict`、直近 20 件のみ保持）を介して連携する。
 
 1. `tool.call`（AskUserQuestion）: `next(e)` で **ダイアログを先に開き**、判定は `void judge()` で裏で走らせる。ダイアログを判定待ちでブロックしないことが設計の要。
    - `$.model.fork` で現セッションの fork に質問の英訳と文脈要約（JSON）を作らせる → TypeSafe `/v1/systemone` に送る。単一選択は `choice`、複数選択は選択肢ごとの `noul`（キーは `q{i}` / `q{i}_o{j}`）。
    - 結果を atom に書き、`$.ui.notice` でダイアログ直下にサマリーを出す。失敗時は notice に加えて `$.ui.toast` でも知らせる（直下の行を描かない画面があるため）。回答済みダイアログへの notice はエンジンが拒否するので握りつぶしている。
 2. `ui.render`（AskUserQuestion）: atom が `done` なら各 option の **description の先頭に** `【Jev 72%・推奨】` 等を足して再描画する。**label は回答値になるので絶対に変えない。**
 
+- `session.start` で `$.tool.register` し、`tool.run` で応答する。入力は `{ state, questions }`、返り値は `{ model, answers }`。失敗は `{ deny }`。
+- `$` を受け取る関数はファイル直下に置く（hook の中で定義した関数に `$` を渡すと mod が読み込まれない）。
 - API キーは `userConfig.api_key`（sensitive、キーチェーン保存）を優先し、空なら `$.env.get('TYPESAFE_API_KEY')`。Desktop アプリはシェル環境を読まないため設定を優先している（ただし Desktop は現状非対応）。
 - 判定と質問の数・並びがずれたら `zip` / `parseEnglish` が throw して判定を諦める（誤った選択肢に確率を付けないため）。
 - `types/index.d.ts` が `Verdict` 型と `PluginState` の module augmentation を持つ。state の形を変えたらここも直す。
@@ -47,7 +49,7 @@ function-hooks プラグイン API（early access、2.1.289 で作成・検証�
 
 ### skill（`skills/jev/`）
 
-`/jev-judge:jev` や「Jev に聞いて」で起動。Claude が英語でリクエスト JSON を組み立て、`scripts/ask-jev.sh <request.json>`（curl + jq、`TYPESAFE_API_KEY` 必須）で送り、結果を日本語で返す。mod とはコードを共有していない。
+`/jev-judge:jev` や「Jev に聞いて」で起動。Claude が英語で `state` と `questions` を組み立て、mod が登録した tool `mcp__jev-judge__ask` で送り、結果を日本語で返す。Bash にはプラグイン設定のキーが渡らないため、送信は mod 側に置いている（そのため skill だけでは動かず、mod が読み込まれている必要がある）。
 
 ## 規約
 

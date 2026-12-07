@@ -39,7 +39,6 @@ Jev（TypeSafe の System One モデル）は、文章を生成せず、型付�
 
 ```json
 {
-  "model": "jev-1.14.0",
   "state": {
     "goal": "...",
     "constraints": ["..."],
@@ -65,14 +64,13 @@ state は外部の API（TypeSafe）に送られる。秘密情報・認証情�
 
 ## 3. 送る
 
-リクエストをスクラッチパッド（無ければ一時ディレクトリ）に JSON ファイルとして書き、同梱のスクリプトで送る。
+組み立てた `state` と `questions` を、このプラグインの tool `mcp__jev-judge__ask` に渡す
+（一覧に無ければ ToolSearch で `select:mcp__jev-judge__ask` を読み込む）。
 
-```bash
-<このスキルのディレクトリ>/scripts/ask-jev.sh <request.json>
-```
-
-- 環境変数 `TYPESAFE_API_KEY` が要る。未設定なら、スクリプトがそう言って止まるので、ユーザーに設定を頼む。
-- 出力は `{model, answers}`。answers のキーは questions のキーと同じ。
+- `model` は書かない。tool が jev-1.14.0 に固定して送る（ダイアログの判定と同じ版）。
+- API キーは tool が読む。プラグインの設定（`/plugin configure jev-judge@kuhaku-plugins`）を優先し、
+  空なら環境変数 `TYPESAFE_API_KEY`。キーが無いと tool がそう言ってエラーを返すので、ユーザーに設定を頼む。
+- 返り値は `{ model, answers }`。answers のキーは questions のキーと同じ。
 
 ## 4. 日本語で報告する
 

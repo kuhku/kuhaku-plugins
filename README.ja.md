@@ -67,7 +67,7 @@ Claude が `AskUserQuestion` で質問してきたとき、ここまでの会話
 ### スキル: `/jev-judge:jev`
 
 会話の中の決めごとを Jev に聞くスキルです。「Jev に聞いて」「jev で判定して」や `/jev-judge:jev` で使えます。
-Claude が決めたいことと選択肢を拾い、英語の質問（Choice / Noul / Score）にして同梱の `scripts/ask-jev.sh` で送り、
+Claude が決めたいことと選択肢を拾い、英語の質問（Choice / Noul / Score）にしてプラグインの tool `mcp__jev-judge__ask` で送り、
 確率と確信度を日本語で報告します。Claude 自身の見立ては、Jev の結果と分けて書きます。
 
 ### 仕組み
@@ -88,7 +88,7 @@ AskUserQuestion ──> 今のセッションの fork ──> TypeSafe API（Jev
 | | |
 |---|---|
 | Claude Code | function hooks のプラグイン API に対応したもの。**2.1.289** で作成・確認しています。API は early access で、リリースの間で変わることがあります。 |
-| TypeSafe の API キー | ターミナルで、プラグインを有効にするときか、あとから `/plugin configure jev-judge@kuhaku-plugins` で入れます。キーチェーンなどの安全な保存先に置かれます。空のときは環境変数 `TYPESAFE_API_KEY` を読みます。キーが無いときや判定に失敗したときは、トーストとダイアログ直下の行で知らせ、ダイアログはそのまま表示します。 |
+| TypeSafe の API キー | ターミナルで、プラグインを有効にするときか、あとから `/plugin configure jev-judge@kuhaku-plugins` で入れます。キーチェーンなどの安全な保存先に置かれます。空のときは環境変数 `TYPESAFE_API_KEY` を読みます。ダイアログの判定とスキルは、同じ順でキーを読みます。キーが無いときや判定に失敗したときは、トーストとダイアログ直下の行で知らせ、ダイアログはそのまま表示します。 |
 | ターミナル | 対応しています。 |
 
 > [!NOTE]

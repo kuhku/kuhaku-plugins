@@ -69,8 +69,8 @@ The labels on screen are in Japanese.
 ### Skill: `/jev-judge:jev`
 
 Ask Jev about any decision in the conversation: "Jev に聞いて", "jev で判定して" or `/jev-judge:jev`.
-Claude picks the decision and its options, writes the question in English (Choice, Noul or Score), sends it with the
-bundled `scripts/ask-jev.sh`, and reports the probabilities and confidence back in Japanese, keeping its own view
+Claude picks the decision and its options, writes the question in English (Choice, Noul or Score), sends it through the
+plugin's own tool `mcp__jev-judge__ask`, and reports the probabilities and confidence back in Japanese, keeping its own view
 separate from Jev's.
 
 ### How it works
@@ -92,7 +92,7 @@ AskUserQuestion ──> fork of the current session ──> TypeSafe API (Jev) �
 | | |
 |---|---|
 | Claude Code | A build with the function-hooks plugin API. Built and tested on **2.1.289**. The API is early access and may change between releases. |
-| TypeSafe API key | Enter it in the terminal when the plugin is enabled, or later with `/plugin configure jev-judge@kuhaku-plugins`. It is kept in secure storage. If it is empty, the `TYPESAFE_API_KEY` environment variable is used. Without a key, a toast and the line below the dialog say so, and the dialog is left as is. |
+| TypeSafe API key | Enter it in the terminal when the plugin is enabled, or later with `/plugin configure jev-judge@kuhaku-plugins`. It is kept in secure storage. If it is empty, the `TYPESAFE_API_KEY` environment variable is used. The dialog and the skill read the key the same way. Without a key, a toast and the line below the dialog say so, and the dialog is left as is. |
 | Terminal | Supported. |
 
 > [!NOTE]
