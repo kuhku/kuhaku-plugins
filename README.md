@@ -38,6 +38,30 @@ Inside Claude Code:
 /plugin install jev-judge@kuhaku-plugins
 ```
 
+### Set up your API key
+
+jev-judge needs a TypeSafe API key. Without one, it shows an error instead of Jev's judgment.
+
+1. Create a key in the [TypeSafe console](https://console.typesafe.ai/keys).
+2. Save it in Claude Code, in the terminal:
+
+   ```text
+   /plugin configure jev-judge@kuhaku-plugins
+   ```
+
+   Paste the key when asked. Claude Code keeps it in secure storage (such as the macOS Keychain), not in a
+   settings file. You are also asked for it when you first enable the plugin.
+3. If Claude Code is already running, run `/reload-plugins`.
+
+To use an environment variable instead, set `TYPESAFE_API_KEY` in your shell profile (for example `~/.zshrc`)
+and start Claude Code from that shell:
+
+```sh
+export TYPESAFE_API_KEY="<your key>"
+```
+
+If both are set, the saved key is used. The dialog and the `/jev-judge:jev` skill read the key the same way.
+
 <br>
 
 ## jev-judge
@@ -92,7 +116,7 @@ AskUserQuestion ──> fork of the current session ──> TypeSafe API (Jev) �
 | | |
 |---|---|
 | Claude Code | A build with the function-hooks plugin API. Built and tested on **2.1.289**. The API is early access and may change between releases. |
-| TypeSafe API key | Enter it in the terminal when the plugin is enabled, or later with `/plugin configure jev-judge@kuhaku-plugins`. It is kept in secure storage. If it is empty, the `TYPESAFE_API_KEY` environment variable is used. The dialog and the skill read the key the same way. Without a key, a toast and the line below the dialog say so, and the dialog is left as is. |
+| TypeSafe API key | Required. See [Set up your API key](#set-up-your-api-key). Without a key, or when a judgment fails, a toast and the line below the dialog say so, and the dialog is left as is. |
 | Terminal | Supported. |
 
 > [!NOTE]

@@ -38,6 +38,30 @@ Claude Code の中で次を実行します。
 /plugin install jev-judge@kuhaku-plugins
 ```
 
+### API キーを設定する
+
+jev-judge には TypeSafe の API キーが必要です。キーが無いと、Jev の判定の代わりにエラーが出ます。
+
+1. [TypeSafe のコンソール](https://console.typesafe.ai/keys)でキーを発行します。
+2. ターミナルの Claude Code で次を実行します。
+
+   ```text
+   /plugin configure jev-judge@kuhaku-plugins
+   ```
+
+   聞かれたらキーを貼り付けます。キーは設定ファイルではなく、macOS のキーチェーンなどの安全な保存先に置かれます。
+   プラグインを初めて有効にするときにも同じ入力を求められます。
+3. Claude Code をすでに起動しているなら、`/reload-plugins` を実行します。
+
+環境変数で渡すこともできます。`~/.zshrc` などのシェルの設定ファイルで `TYPESAFE_API_KEY` を設定し、
+そのシェルから Claude Code を起動します。
+
+```sh
+export TYPESAFE_API_KEY="<発行したキー>"
+```
+
+両方あるときは、保存したキーのほうを使います。ダイアログの判定と `/jev-judge:jev` スキルは、同じ順でキーを読みます。
+
 <br>
 
 ## jev-judge
@@ -88,7 +112,7 @@ AskUserQuestion ──> 今のセッションの fork ──> TypeSafe API（Jev
 | | |
 |---|---|
 | Claude Code | function hooks のプラグイン API に対応したもの。**2.1.289** で作成・確認しています。API は early access で、リリースの間で変わることがあります。 |
-| TypeSafe の API キー | ターミナルで、プラグインを有効にするときか、あとから `/plugin configure jev-judge@kuhaku-plugins` で入れます。キーチェーンなどの安全な保存先に置かれます。空のときは環境変数 `TYPESAFE_API_KEY` を読みます。ダイアログの判定とスキルは、同じ順でキーを読みます。キーが無いときや判定に失敗したときは、トーストとダイアログ直下の行で知らせ、ダイアログはそのまま表示します。 |
+| TypeSafe の API キー | 必要です。設定のしかたは [API キーを設定する](#api-キーを設定する) を見てください。キーが無いときや判定に失敗したときは、トーストとダイアログ直下の行で知らせ、ダイアログはそのまま表示します。 |
 | ターミナル | 対応しています。 |
 
 > [!NOTE]
