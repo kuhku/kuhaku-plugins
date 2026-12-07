@@ -13,6 +13,7 @@ claude plugin validate plugins/jev-judge   # plugin.json / hooks / skill の検�
 claude plugin test plugins/jev-judge       # tests/ 配下の *.test.ts(x) を全件実行（失敗で exit 1）
 ```
 
+- README の画像（`docs/images/`）は `docs/images/src/artwork.html` から `python3 docs/images/src/render.py` で書き出す（Chrome/Chromium と Pillow が要る）。画像を直すときは PNG/GIF ではなく元の HTML を直す。数値は実際の判定結果から取り、作らない。
 - `claude plugin test` に個別のテストやファイルを絞り込むオプションは無い（引数はディレクトリだけ）。テストファイルは 1 ファイルごとに別プロセスで実行される。
 - テストは `claude-code/testing` の `test` / `expect` / `mock` を使い、`model.fork`・`http.fetch`・`ui.notice`・`ui.toast` などのエンジン側フックを `on(...)` で差し替えて検証する（`tests/judge.test.tsx` の `standIn` が雛形）。
 - 型定義 `plugins/*/.claude-plugin/types/` は Claude Code が mod 読み込み時に書き出すもので git 管理外。`tsconfig.json` はそれを extends している。

@@ -1,8 +1,9 @@
 <div align="center">
 
-# kuhaku-plugins
-
-**Small, quiet tools for Claude Code.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/kuhaku-plugins-hero-dark.png">
+  <img src="docs/images/kuhaku-plugins-hero-light.png" alt="kuhaku-plugins: Small, quiet tools for Claude Code." width="100%">
+</picture>
 
 [English](README.md) &nbsp;·&nbsp; [日本語](README.ja.md)
 
@@ -72,8 +73,8 @@ When Claude asks you something with `AskUserQuestion`, jev-judge asks [TypeSafe]
 **Jev** model which option fits the conversation so far, and writes the answer onto the dialog itself.
 
 <p align="center">
-  <img src="docs/images/jev-judge-single.png" alt="jev-judge on a single-select question" width="100%"><br>
-  <sub>Single-select: probability per option, recommendation, and the summary line below the dialog.</sub>
+  <img src="docs/images/jev-judge-arrival.gif" alt="The dialog opens without a judgment, then Jev's probabilities and the summary line appear" width="100%"><br>
+  <sub>The dialog opens at once. A moment later, each option gets Jev's probability and the line below sums it up.</sub>
 </p>
 
 <p align="center">
@@ -97,13 +98,19 @@ Claude picks the decision and its options, writes the question in English (Choic
 plugin's own tool `mcp__jev-judge__ask`, and reports the probabilities and confidence back in Japanese, keeping its own view
 separate from Jev's.
 
+<p align="center">
+  <img src="docs/images/jev-judge-skill.png" alt="Asking Jev through the skill and getting the probabilities back in Japanese" width="100%"><br>
+  <sub>Ask in plain words; the answer comes back with each option's probability and Jev's confidence.</sub>
+</p>
+
 ### How it works
 
-```text
-AskUserQuestion ──> fork of the current session ──> TypeSafe API (Jev) ──> dialog redrawn
-                    English translation +            Choice per question,
-                    context summary                  Noul per option (multi-select)
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/jev-judge-how-it-works-en-dark.png">
+    <img src="docs/images/jev-judge-how-it-works-en-light.png" alt="AskUserQuestion, then a fork of the current session for the English translation and context summary, then the TypeSafe API (Jev), then the dialog is redrawn. The dialog opens at once and the judgment runs alongside." width="100%">
+  </picture>
+</p>
 
 1. The mod asks a fork of the current session (`$.model.fork`: the same model, with the transcript
    served from the prompt cache) to translate the question and options into English and summarize the
@@ -153,6 +160,9 @@ To try local changes, add your clone as a marketplace (`/plugin marketplace add 
 An installed plugin runs from a copy keyed by its version, so after a change bump `version` in both
 `plugin.json` and `.claude-plugin/marketplace.json`, commit, then run `claude plugin update <plugin>@kuhaku-plugins`
 and `/reload-plugins`.
+
+The README images are built from `docs/images/src/artwork.html`. After editing it, run
+`python3 docs/images/src/render.py` (needs a local Chrome or Chromium and Pillow).
 
 <br>
 

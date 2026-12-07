@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>kuhaku-plugins README artwork</title>
+<style>
+  :root {
+    --paper: #f6f6f6;
+    --ink: #222;
+    --muted: #555;
+    --rule: #888;
+    --blue: #9accff;
+    font-family: "Helvetica Neue", Arial, "Hiragino Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: 800px; background: var(--paper); color: var(--ink); }
+  .dark {
+    --paper: #161616;
+    --ink: #eee;
+    --muted: #bbb;
+    --rule: #888;
+  }
+
+  .banner { height: 200px; display: flex; align-items: center; padding: 0 88px; }
+  .masthead { border-left: 1px solid var(--rule); padding-left: 22px; }
+  .masthead h1 { margin: 0; font-size: 37px; line-height: 1.12; font-weight: 600; letter-spacing: -.045em; }
+  .masthead p { margin: 9px 0 0; color: var(--muted); font-size: 15px; }
+
+  .terminal {
+    --paper: #1f1f28;
+    --ink: #fff;
+    --muted: #b5b5b5;
+    --rule: #888;
+    padding: 24px 26px;
+    font: 15px/1.34 Menlo, Monaco, "Hiragino Sans", monospace;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
+  .arrival { height: 444px; font-size: 16px; }
+  .tabs { display: flex; gap: 12px; align-items: center; }
+  .active-tab { background: var(--blue); color: #111; padding: 1px 7px; }
+  .question { margin: 16px 0 12px; padding-left: 10px; border-left: 1px solid var(--rule); font-weight: 700; text-wrap: pretty; }
+  .option { position: relative; margin: 0 0 5px; padding-left: 46px; }
+  .number { position: absolute; left: 17px; color: var(--muted); }
+  .selected { color: var(--blue); }
+  .selected::before { content: "❯"; position: absolute; left: 0; }
+  .description { color: var(--muted); min-height: 2lh; text-wrap: pretty; }
+  .tag { color: #eee; white-space: nowrap; }
+  .arrival[data-phase="open"] .tag, .arrival[data-phase="pending"] .tag { display: none; }
+  .utility { margin: 0; padding-left: 17px; }
+  .other { color: var(--muted); }
+  .chat { border-top: 1px solid #555; padding-top: 5px; margin-top: 5px; }
+  .keys { color: var(--muted); margin: 10px 0 0; }
+  .status { color: var(--muted); margin: 4px 0 0; white-space: nowrap; }
+  .multi { height: 470px; font-size: 16px; }
+  .multi .question { border-left: 0; padding-left: 0; }
+  .multi .description { min-height: 0; }
+  .multi .status { white-space: normal; }
+  .submit { margin: 0 0 0 46px; font-weight: 700; }
+
+  .skill { height: 272px; padding: 25px 30px; font-size: 18px; line-height: 1.5; }
+  .request { margin: 0 0 17px; padding: 8px 12px; background: #2a2a2f; }
+  .answer { margin: 0 0 9px; }
+  table { border-collapse: collapse; }
+  th, td { text-align: left; padding: 2px 25px 2px 0; }
+  th { border-bottom: 1px solid var(--rule); color: var(--muted); font-weight: 400; }
+  th:last-child, td:last-child { text-align: right; padding-right: 0; }
+  td { color: var(--muted); }
+  td strong { color: var(--ink); }
+
+  .diagram { height: 200px; padding: 31px 28px; }
+  .flow { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr 26px 1fr; align-items: center; }
+  .step { height: 82px; border: 1px solid var(--rule); padding: 11px 9px; display: grid; align-content: center; gap: 4px; }
+  .step b { font-size: 15px; }
+  .step span { color: var(--muted); font-size: 12px; line-height: 1.35; }
+  .arrow { text-align: center; color: var(--muted); }
+  .parallel { position: relative; margin: 0 0 0 20px; padding: 20px 0 0 14px; color: var(--muted); font-size: 13px; }
+  .parallel::before { content: ""; position: absolute; left: 0; top: 0; width: 8px; height: 29px; border-left: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .parallel strong { color: var(--ink); }
+</style>
+<body>
+
+<template id="banner">
+  <main class="banner" lang="en">
+    <div class="masthead">
+      <h1>kuhaku-plugins</h1>
+      <p>Small, quiet tools for Claude Code.</p>
+    </div>
+  </main>
+</template>
+
+<template id="arrival">
+  <main class="terminal arrival">
+    <div class="tabs"><span>←</span><span class="active-tab">□ 英訳モデル</span><span>□ 表示の追加</span><span>√ Submit</span><span>→</span></div>
+    <p class="question">jev-judge の英訳と文脈要約は、今は会話を引き継ぐ $.model.fork（Opus）で 1 問ごとに作っています。どれにしますか？</p>
+    <div class="option">
+      <span class="number">1.</span><div class="selected">fork のまま</div>
+      <div class="description"><span class="tag">【Jev 45%】 </span>会話の文脈まで英語で要約できるので、Jev の判定の材料が一番そろう。1 問ごとに Opus を 1 回呼ぶ（会話部分はキャッシュ読み）</div>
+    </div>
+    <div class="option">
+      <span class="number">2.</span><div>Haiku で英訳だけ</div>
+      <div class="description"><span class="tag">【Jev 2%】 </span>$.model.complete で質問と選択肢だけを英訳する。速くて安いが、会話の文脈は Jev に渡らない</div>
+    </div>
+    <div class="option">
+      <span class="number">3.</span><div>Haiku + 直近の発言</div>
+      <div class="description"><span class="tag">【Jev 53%・推奨】 </span>直近の数発言を Haiku に渡して英訳と短い要約を作る。fork と Haiku の中間</div>
+    </div>
+    <p class="utility other">4. Type something.</p>
+    <p class="utility chat">5. Chat about this</p>
+    <p class="keys" lang="en">Enter to select · Tab/Arrow keys to navigate · Esc to cancel</p>
+    <p class="status"></p>
+  </main>
+</template>
+
+<template id="multi">
+  <main class="terminal multi">
+    <div class="tabs"><span>←</span><span>□ 英訳モデル</span><span class="active-tab">□ 表示の追加</span><span>√ Submit</span><span>→</span></div>
+    <p class="question">判定が出たときの見せ方で、ほかに欲しいものはありますか？</p>
+    <div class="option">
+      <span class="number">1.</span><div class="selected">[ ] 確信度が低いと警告</div>
+      <div class="description"><span class="tag">【Jev 選ぶ 65%・推奨】 </span>confidence が低いとき（例: 0.4 未満）は直下の 1 行に「参考程度」と出す</div>
+    </div>
+    <div class="option">
+      <span class="number">2.</span><div>[ ] 推奨を先頭に並べ替え</div>
+      <div class="description"><span class="tag">【Jev 選ぶ 35%】 </span>ダイアログ内で Jev の推奨が一番上に来るようにする（label は変えない）</div>
+    </div>
+    <div class="option">
+      <span class="number">3.</span><div>[ ] トーストでも通知</div>
+      <div class="description"><span class="tag">【Jev 選ぶ 57%・推奨】 </span>判定が出た瞬間にトーストでも知らせる</div>
+    </div>
+    <div class="option">
+      <span class="number">4.</span><div class="other">[ ] Type something</div>
+    </div>
+    <p class="submit">Submit</p>
+    <p class="utility chat">5. Chat about this</p>
+    <p class="keys" lang="en">Enter to select · Tab/Arrow keys to navigate · Esc to cancel</p>
+    <p class="status">jev-judge: Jev 推奨: 英訳モデル「Haiku + 直近の発言」53%（確信度 0.30） / 表示の追加「確信度が低いと警告・トーストでも通知」</p>
+  </main>
+</template>
+
+<template id="skill">
+  <main class="terminal skill">
+    <p class="request">1 コミットだけのブランチを main に入れるとき、<br>fast-forward と --no-ff のどちらがよいか、jev に聞いて。</p>
+    <p class="answer">Jev の判定は「fast-forward」です（0.74 対 0.26、確信度 0.48・参考程度）。</p>
+    <table>
+      <thead><tr><th scope="col">選択肢</th><th scope="col">確率</th></tr></thead>
+      <tbody>
+        <tr><td>fast-forward（--ff-only）</td><td><strong>0.74</strong></td></tr>
+        <tr><td>マージコミット（--no-ff）</td><td>0.26</td></tr>
+      </tbody>
+    </table>
+  </main>
+</template>
+
+<template id="diagram-en">
+  <main class="diagram" lang="en">
+    <div class="flow">
+      <div class="step"><b>AskUserQuestion</b><span>A question arrives</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>Fork of the<br>current session</b><span>English translation +<br>context summary</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>TypeSafe API (Jev)</b><span>Choice per question,<br>Noul per option<br>(multi-select)</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>Dialog<br>redrawn</b><span>Probabilities and<br>recommendation added</span></div>
+    </div>
+    <p class="parallel"><strong>The dialog opens at once</strong><br>Jev's judgment runs alongside, while the dialog stays on screen</p>
+  </main>
+</template>
+
+<template id="diagram-ja">
+  <main class="diagram">
+    <div class="flow">
+      <div class="step"><b>AskUserQuestion</b><span>質問が届く</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>今のセッションの<br>fork</b><span>英訳と文脈の要約</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>TypeSafe API（Jev）</b><span>質問ごとに Choice<br>複数選択は選択肢ごとに Noul</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>ダイアログを<br>描き直す</b><span>確率と推奨を書き添える</span></div>
+    </div>
+    <p class="parallel"><strong>ダイアログはすぐに開く</strong><br>画面を表示したまま、Jev の判定を並行して進める</p>
+  </main>
+</template>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const asset = params.get("asset") ?? "banner";
+  const main = document.getElementById(asset).content.firstElementChild.cloneNode(true);
+  main.classList.toggle("dark", params.get("theme") === "dark");
+  if (asset === "arrival") {
+    const status = {
+      open: "",
+      pending: "jev-judge: Jev 判定中…",
+      result: "jev-judge: Jev 推奨: 英訳モデル「Haiku + 直近の発言」53%（確信度 0.30）",
+    };
+    main.dataset.phase = params.get("phase") ?? "result";
+    main.querySelector(".status").textContent = status[main.dataset.phase];
+  }
+  document.body.append(main);
+</script>
+</body>

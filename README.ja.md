@@ -1,6 +1,9 @@
 <div align="center">
 
-# kuhaku-plugins
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/kuhaku-plugins-hero-dark.png">
+  <img src="docs/images/kuhaku-plugins-hero-light.png" alt="kuhaku-plugins: Small, quiet tools for Claude Code." width="100%">
+</picture>
 
 **Claude Code のための、小さく静かな道具たち。**
 
@@ -72,8 +75,8 @@ Claude が `AskUserQuestion` で質問してきたとき、ここまでの会話
 [TypeSafe](https://typesafe.ai) の **Jev** に聞き、その答えをダイアログそのものに書き添えます。
 
 <p align="center">
-  <img src="docs/images/jev-judge-single.png" alt="単一選択の質問での jev-judge" width="100%"><br>
-  <sub>単一選択: 選択肢ごとの確率と推奨、ダイアログ直下のまとめの 1 行</sub>
+  <img src="docs/images/jev-judge-arrival.gif" alt="判定なしでダイアログが開き、そのあと Jev の確率とまとめの 1 行が付く" width="100%"><br>
+  <sub>ダイアログはすぐに開き、少し遅れて選択肢ごとの確率と直下のまとめの 1 行が付きます</sub>
 </p>
 
 <p align="center">
@@ -94,13 +97,19 @@ Claude が `AskUserQuestion` で質問してきたとき、ここまでの会話
 Claude が決めたいことと選択肢を拾い、英語の質問（Choice / Noul / Score）にしてプラグインの tool `mcp__jev-judge__ask` で送り、
 確率と確信度を日本語で報告します。Claude 自身の見立ては、Jev の結果と分けて書きます。
 
+<p align="center">
+  <img src="docs/images/jev-judge-skill.png" alt="スキルで Jev に聞き、確率を日本語で受け取る" width="100%"><br>
+  <sub>ふだんの言葉で頼むと、選択肢ごとの確率と確信度が返ってきます</sub>
+</p>
+
 ### 仕組み
 
-```text
-AskUserQuestion ──> 今のセッションの fork ──> TypeSafe API（Jev） ──> ダイアログを描き直す
-                    英訳と文脈の要約            質問ごとに Choice、
-                                               複数選択は選択肢ごとに Noul
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/jev-judge-how-it-works-ja-dark.png">
+    <img src="docs/images/jev-judge-how-it-works-ja-light.png" alt="AskUserQuestion から、英訳と文脈の要約を作る今のセッションの fork、TypeSafe API（Jev）を経て、ダイアログを描き直す。ダイアログはすぐに開き、判定は並行して進む" width="100%">
+  </picture>
+</p>
 
 1. 今のセッションを引き継いだ呼び出し（`$.model.fork`。同じモデルで、会話はプロンプトキャッシュから
    読まれる）に、質問と選択肢の英訳と、判断に要る文脈の英語要約を作らせます。Jev には、得意な英語で聞きます。
@@ -148,6 +157,9 @@ claude plugin test plugins/jev-judge
 手元の変更を試すときは、clone したフォルダを marketplace として追加し、そこからインストールします（`/plugin marketplace add <path>`）。
 インストールしたプラグインはバージョンごとの複製から動くので、変更したら `plugin.json` と `.claude-plugin/marketplace.json` の
 `version` を両方上げてコミットし、`claude plugin update <plugin>@kuhaku-plugins` と `/reload-plugins` を実行します。
+
+README の画像は `docs/images/src/artwork.html` から作っています。直したら `python3 docs/images/src/render.py` で書き出し直します。
+手元の Chrome か Chromium と、Python の Pillow が要ります。
 
 <br>
 
