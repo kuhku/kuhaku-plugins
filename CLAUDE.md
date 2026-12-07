@@ -40,7 +40,7 @@ function-hooks プラグイン API（early access、2.1.289 で作成・検証�
    - 結果を atom に書き、`$.ui.notice` でダイアログ直下にサマリーを出す。失敗時は notice に加えて `$.ui.toast` でも知らせる（直下の行を描かない画面があるため）。回答済みダイアログへの notice はエンジンが拒否するので握りつぶしている。
 2. `ui.render`（AskUserQuestion）: atom が `done` なら各 option の **description の先頭に** `【Jev 72%・推奨】` 等を足して再描画する。**label は回答値になるので絶対に変えない。**
 
-- `session.start` で `$.tool.register` し、`tool.run` で応答する。入力は `{ state, questions }`、返り値は `{ model, answers }`。失敗は `{ deny }`。
+- `session.start` で `$.tool.register` し、`tool.run` で応答する。入力は `{ state, questions }`、返り値は `{ model, answers }` の JSON 文字列（オブジェクトのまま返すとセッションが拒否する。テストキットはこれを検査しない）。失敗は `{ deny }`。
 - `$` を受け取る関数はファイル直下に置く（hook の中で定義した関数に `$` を渡すと mod が読み込まれない）。
 - API キーは `userConfig.api_key`（sensitive、キーチェーン保存）を優先し、空なら `$.env.get('TYPESAFE_API_KEY')`。Desktop アプリはシェル環境を読まないため設定を優先している（ただし Desktop は現状非対応）。
 - 判定と質問の数・並びがずれたら `zip` / `parseEnglish` が throw して判定を諦める（誤った選択肢に確率を付けないため）。

@@ -41,7 +41,9 @@ test('ask tool: 固定した版で Jev に送り、model と answers を返す',
 
   expect(sent.url).toBe('https://api.typesafe.ai/v1/systemone')
   expect(sent.jev).toEqual({ model: 'jev-1.14.0', state: STATE, questions: QUESTIONS })
-  expect(res.result).toEqual({ model: 'jev-1.14.0', answers: ANSWERS })
+  // セッションは tool の結果に文字列（か content ブロック）しか受け付けないので、JSON 文字列で返す
+  expect(typeof res.result).toBe('string')
+  expect(JSON.parse(res.result as string)).toEqual({ model: 'jev-1.14.0', answers: ANSWERS })
 })
 
 test('ask tool: 設定の api_key を環境変数より優先する', { options: { api_key: 'from-config' } }, async ($, on) => {

@@ -193,7 +193,8 @@ export const register: Register = (on, options) => {
     try {
       const key = await resolveKey($, configuredKey)
       const { model, answers } = await askJev($, key, { state, questions })
-      return { result: { model, answers } as never }
+      // tool の結果は文字列か content ブロックしか受け付けられない（オブジェクトはセッションが拒否する）
+      return { result: JSON.stringify({ model, answers }) as never }
     } catch (err) {
       return { deny: err instanceof Error ? err.message : String(err) }
     }
